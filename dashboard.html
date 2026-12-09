@@ -634,19 +634,84 @@
     }
 
     /* GOALS */
-    .goals-form-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-      padding: 20px;
-      margin-bottom: 22px;
+    .goals-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
-    .goals-form-card h3 {
-      font-family: var(--font-serif);
-      font-size: 1.05rem;
+    .goals-filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .goals-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .goals-search-inp {
+      height: 32px;
+      padding: 0 11px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-full);
+      background: var(--surface);
       color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: .76rem;
+      outline: none;
+      width: 175px;
+      transition: border-color var(--t);
+    }
+
+    .goals-search-inp:focus {
+      border-color: var(--ink);
+    }
+
+    .goals-select {
+      height: 32px;
+      padding: 0 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-full);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: .74rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .goals-cat-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 16px;
+    }
+
+    .gc-cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-full);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: .7rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .gc-cat-chip strong {
+      color: var(--ink);
     }
 
     .form-grid2 {
@@ -657,7 +722,7 @@
 
     .goals-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
       gap: 14px;
     }
 
@@ -666,26 +731,98 @@
       border: 1px solid var(--border);
       border-radius: var(--r-lg);
       padding: 18px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color var(--t), box-shadow var(--t), opacity var(--t);
+    }
+
+    .goal-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .goal-card.is-done {
+      border-color: var(--ok);
+      background: var(--surface);
+    }
+
+    .goal-card.is-done .gc-title {
+      text-decoration: line-through;
+      opacity: .72;
     }
 
     .gc-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 10px;
+    }
+
+    .gc-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .gc-prio {
+      font-size: .64rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: var(--r-full);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      background: var(--surface-2);
+    }
+
+    .gc-prio.high {
+      background: var(--error-lt);
+      color: var(--error);
+      border-color: rgba(204, 34, 0, .25);
+    }
+
+    .gc-prio.medium {
+      background: var(--warn-lt);
+      color: var(--warn);
+      border-color: rgba(153, 102, 0, .25);
+    }
+
+    .gc-prio.low {
+      background: var(--surface-2);
+      color: var(--ink-faint);
+    }
+
+    .gc-due-txt {
+      font-size: .68rem;
+      color: var(--ink-faint);
+      font-weight: 600;
     }
 
     .gc-badge {
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       background: var(--surface-2);
       border-radius: var(--r-md);
       padding: 8px 12px;
-      min-width: 58px;
+      min-width: 62px;
       flex-shrink: 0;
       border: 1px solid var(--border);
+    }
+
+    .gc-badge.soon {
+      background: var(--warn-lt);
+      border-color: var(--warn);
+    }
+
+    .gc-badge.soon .gc-num,
+    .gc-badge.soon .gc-lbl {
+      color: var(--warn);
     }
 
     .gc-badge.ov {
@@ -710,26 +847,27 @@
 
     .gc-num {
       font-family: var(--font-serif);
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       color: var(--ink);
       line-height: 1;
     }
 
     .gc-lbl {
-      font-size: .62rem;
+      font-size: .6rem;
       color: var(--ink-muted);
       text-transform: uppercase;
       letter-spacing: .06em;
       font-weight: 700;
-      margin-top: 1px;
+      margin-top: 2px;
       text-align: center;
     }
 
     .gc-title {
       font-family: var(--font-serif);
-      font-size: 1rem;
+      font-size: 1.05rem;
       color: var(--ink);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+      line-height: 1.3;
     }
 
     .gc-desc {
@@ -738,19 +876,107 @@
       line-height: 1.5;
     }
 
+    .gc-milestones {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gc-ms-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--ink-faint);
+      margin-bottom: 2px;
+    }
+
+    .gc-ms-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .78rem;
+      color: var(--ink);
+      cursor: pointer;
+      padding: 3px 0;
+      user-select: none;
+    }
+
+    .gc-ms-item input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .gc-ms-item.done span {
+      text-decoration: line-through;
+      color: var(--ink-faint);
+    }
+
+    .gc-ms-quick {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .gc-ms-quick input {
+      flex: 1;
+      height: 28px;
+      padding: 0 9px;
+      border: 1px dashed var(--border);
+      border-radius: var(--r-sm);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: .74rem;
+      outline: none;
+    }
+
+    .gc-ms-quick input:focus {
+      border-style: solid;
+      border-color: var(--ink);
+    }
+
+    .gc-prog-wrap {
+      margin-top: auto;
+      padding-top: 12px;
+    }
+
+    .gc-prog-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .72rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
     .gc-prog {
-      height: 5px;
+      height: 6px;
       background: var(--surface-2);
-      border-radius: 3px;
+      border-radius: 99px;
       overflow: hidden;
-      margin: 12px 0 8px;
+      margin-bottom: 10px;
     }
 
     .gc-prog-fill {
       height: 100%;
-      border-radius: 3px;
+      border-radius: 99px;
       background: var(--ink);
-      transition: width .6s;
+      transition: width .45s var(--ease);
+    }
+
+    .goal-card.is-done .gc-prog-fill {
+      background: var(--ok);
     }
 
     .gc-footer {
@@ -761,6 +987,74 @@
       color: var(--ink-muted);
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .gc-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .gc-mini-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: .68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--t);
+    }
+
+    .gc-mini-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .gc-mini-btn.done-btn {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: var(--ok-lt);
+    }
+
+    .goal-ms-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .goal-ms-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 6px 10px;
+      font-size: .78rem;
+    }
+
+    .goal-ms-row span {
+      flex: 1;
+      color: var(--ink);
+    }
+
+    .goal-ms-add {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .goal-ms-add input {
+      flex: 1;
     }
 
     /* ══ TODO GRID TRACKER ══ */
@@ -1438,6 +1732,128 @@
       background: var(--error-lt);
       color: var(--error);
       border-color: var(--error);
+    }
+
+    .cat-lbl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .cat-lbl-row label {
+      margin-bottom: 0 !important;
+    }
+
+    .cat-toggle-btn {
+      border: none;
+      background: none;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: .68rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 4px;
+      transition: color var(--t), background var(--t);
+    }
+
+    .cat-toggle-btn:hover {
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+
+    .cat-select-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .cat-select-row select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-del-btn {
+      padding: 0 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: .72rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all var(--t);
+    }
+
+    .cat-del-btn:hover:not(:disabled) {
+      border-color: var(--error);
+      color: var(--error);
+      background: var(--error-lt);
+    }
+
+    .cat-del-btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .cat-creator {
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+
+    .cat-creator-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-creator-row input {
+      flex: 1;
+      height: 32px !important;
+      padding: 0 9px !important;
+      font-size: .78rem !important;
+      background: var(--surface) !important;
+    }
+
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--r-full);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cat-chip button {
+      border: none;
+      background: none;
+      color: var(--ink-faint);
+      font-size: .72rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 1px;
+    }
+
+    .cat-chip button:hover {
+      color: var(--error);
     }
 
     /* Finance Analytics */
@@ -3433,11 +3849,46 @@
       stroke: #0C0C0C;
     }
 
-    /* Task/finance filter buttons active state */
+    /* Task/finance/goal filter buttons active state */
     html.dark .tf-btn.active {
       background: #F0F0F0;
       color: #0C0C0C;
       border-color: #F0F0F0;
+    }
+
+    html.dark .gc-mini-btn:hover {
+      border-color: #E0E0E0;
+      color: #F0F0F0;
+      background: #242424;
+    }
+
+    html.dark .goals-search-inp,
+    html.dark .goals-select {
+      background: #1A1A1A;
+      border-color: #2E2E2E;
+      color: #E8E8E8;
+    }
+
+    html.dark .gc-prio.high {
+      background: rgba(239, 68, 68, .15);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, .3);
+    }
+
+    html.dark .gc-prio.medium {
+      background: rgba(245, 158, 11, .15);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, .3);
+    }
+
+    html.dark .gc-badge.soon {
+      background: rgba(245, 158, 11, .14);
+      border-color: rgba(245, 158, 11, .45);
+    }
+
+    html.dark .gc-badge.soon .gc-num,
+    html.dark .gc-badge.soon .gc-lbl {
+      color: #FCD34D;
     }
 
     /* btn-ghost explicit dark text */
@@ -3878,32 +4329,51 @@
       <div id="goalsSec" class="content-section">
         <div class="main-header">
           <h1>Goals</h1>
+          <button class="btn btn-primary btn-sm ml" onclick="openGoalModal()">+ New goal</button>
         </div>
-        <div class="goals-form-card">
-          <h3>Add new goal</h3>
-          <div class="form-grid2">
-            <div class="fg"><label>Goal title</label><input type="text" id="gTitle"
-                placeholder="e.g. Complete thesis draft" /></div>
-            <div class="fg"><label>Target date</label><input type="date" id="gDate" /></div>
-            <div class="fg"><label>Description</label><input type="text" id="gDesc" placeholder="Short note…" /></div>
-            <div class="fg"><label>Category</label><select id="gCat">
-                <option>Academic</option>
-                <option>Personal</option>
-                <option>Health</option>
-                <option>Career</option>
-                <option>Finance</option>
-              </select></div>
+
+        <div class="td-stats-row">
+          <div class="td-stat-card">
+            <div class="td-stat-num" id="gStatActive">0</div>
+            <div class="td-stat-lbl">Active goals</div>
           </div>
-          <div style="display:flex;align-items:center;gap:12px;margin-top:4px;flex-wrap:wrap">
-            <label
-              style="font-size:.68rem;color:var(--ink-muted);font-weight:700;letter-spacing:.07em;text-transform:uppercase;flex-shrink:0">Progress</label>
-            <input type="range" id="gProg" min="0" max="100" value="0"
-              style="flex:1;min-width:100px;accent-color:var(--ink)"
-              oninput="document.getElementById('gProgVal').textContent=this.value+'%'" />
-            <span id="gProgVal" style="font-size:.82rem;color:var(--ink-muted);width:36px;flex-shrink:0">0%</span>
-            <button class="btn btn-primary btn-sm" onclick="addGoal()">+ Add goal</button>
+          <div class="td-stat-card">
+            <div class="td-stat-num green" id="gStatDone">0</div>
+            <div class="td-stat-lbl">Completed</div>
+          </div>
+          <div class="td-stat-card">
+            <div class="td-stat-num amber" id="gStatSoon">0</div>
+            <div class="td-stat-lbl">Due within 7d</div>
+          </div>
+          <div class="td-stat-card">
+            <div class="td-stat-num" id="gStatAvg">0%</div>
+            <div class="td-stat-lbl">Avg progress</div>
           </div>
         </div>
+
+        <div class="goals-toolbar">
+          <div class="goals-filter-pills" id="goalFilterPills">
+            <button class="tf-btn active" data-gf="all" onclick="setGoalFilter('all', this)">All</button>
+            <button class="tf-btn" data-gf="active" onclick="setGoalFilter('active', this)">Active</button>
+            <button class="tf-btn" data-gf="soon" onclick="setGoalFilter('soon', this)">Due soon</button>
+            <button class="tf-btn" data-gf="overdue" onclick="setGoalFilter('overdue', this)">Overdue</button>
+            <button class="tf-btn" data-gf="done" onclick="setGoalFilter('done', this)">Completed</button>
+          </div>
+          <div class="goals-controls-right">
+            <input type="text" id="gSearch" class="goals-search-inp" placeholder="Search goals..." oninput="renderGoals()" />
+            <select id="gFilterCat" class="goals-select" onchange="renderGoals()">
+              <option value="all">All categories</option>
+            </select>
+            <select id="gSortBy" class="goals-select" onchange="renderGoals()">
+              <option value="due">Soonest due</option>
+              <option value="priority">Priority</option>
+              <option value="progress">Progress</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="goals-cat-strip" id="goalsCatSummary"></div>
         <div class="goals-grid" id="goalsGrid"></div>
       </div>
 
@@ -4009,14 +4479,6 @@
                 style="height:28px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);font-size:.78rem;padding:0 8px;outline:none;font-family:var(--font-sans);font-weight:600"
                 onchange="renderFinance()">
                 <option value="">All categories</option>
-                <option>Food</option>
-                <option>Transport</option>
-                <option>Study</option>
-                <option>Entertainment</option>
-                <option>Health</option>
-                <option>Salary</option>
-                <option>Freelance</option>
-                <option>Other</option>
               </select>
             </div>
             <div id="finList"></div>
@@ -4111,16 +4573,24 @@
               </div>
               <div class="fg"><label>Date</label><input type="date" id="finDate" /></div>
             </div>
-            <div class="fg"><label>Category</label><select id="finCat">
-                <option>Food</option>
-                <option>Transport</option>
-                <option>Study</option>
-                <option>Entertainment</option>
-                <option>Health</option>
-                <option>Salary</option>
-                <option>Freelance</option>
-                <option>Other</option>
-              </select></div>
+            <div class="fg">
+              <div class="cat-lbl-row">
+                <label>Category</label>
+                <button type="button" class="cat-toggle-btn" id="finCatToggleBtn" onclick="toggleCatCreator('fin')">+ Add / Manage</button>
+              </div>
+              <div class="cat-select-row">
+                <select id="finCat" onchange="syncCatDeleteBtn('fin')"></select>
+                <button type="button" class="cat-del-btn" id="finCatDelBtn" onclick="deleteSelectedCategory('fin')" title="Delete selected category">Delete</button>
+              </div>
+              <div class="cat-creator" id="finCatCreator" style="display:none">
+                <div class="cat-creator-row">
+                  <input type="text" id="finNewCat" placeholder="e.g. Allowance, Food, Rent" maxlength="30"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();addFinCategory();}" />
+                  <button type="button" class="btn btn-primary btn-sm" style="height:32px" onclick="addFinCategory()">Add</button>
+                </div>
+                <div class="cat-chips" id="finCatChips"></div>
+              </div>
+            </div>
             <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="addTransaction()">Add
               transaction</button>
           </div>
@@ -10984,6 +11454,65 @@
     </div>
   </div>
 
+  <!-- GOAL MODAL -->
+  <div class="modal-overlay" id="goalModal" aria-hidden="true">
+    <div class="modal-box" style="max-width:520px">
+      <h3 id="goalModalTitle">New goal</h3>
+      <input type="hidden" id="gEditId" value="" />
+      <div class="mf"><label>Goal title</label><input type="text" id="gTitle"
+          placeholder="e.g. Complete thesis draft" /></div>
+      <div class="m2">
+        <div class="mf"><label>Target date</label><input type="date" id="gDate" /></div>
+        <div class="mf">
+          <div class="cat-lbl-row">
+            <label>Category</label>
+            <button type="button" class="cat-toggle-btn" id="gCatToggleBtn" onclick="toggleCatCreator('goal')">+ Add / Manage</button>
+          </div>
+          <div class="cat-select-row">
+            <select id="gCat" onchange="syncCatDeleteBtn('goal')"></select>
+            <button type="button" class="cat-del-btn" id="gCatDelBtn" onclick="deleteSelectedCategory('goal')" title="Delete selected category">Delete</button>
+          </div>
+          <div class="cat-creator" id="gCatCreator" style="display:none">
+            <div class="cat-creator-row">
+              <input type="text" id="gNewCat" placeholder="e.g. Study, Fitness" maxlength="30"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addGoalCategory();}" />
+              <button type="button" class="btn btn-primary btn-sm" style="height:32px" onclick="addGoalCategory()">Add</button>
+            </div>
+            <div class="cat-chips" id="gCatChips"></div>
+          </div>
+        </div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Priority</label><select id="gPriority">
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select></div>
+        <div class="mf" id="gProgWrap">
+          <label>Starting progress (<span id="gProgVal">0%</span>)</label>
+          <input type="range" id="gProg" min="0" max="100" value="0"
+            style="width:100%;accent-color:var(--ink);margin-top:8px"
+            oninput="document.getElementById('gProgVal').textContent=this.value+'%'" />
+        </div>
+      </div>
+      <div class="mf"><label>Description / Notes</label><textarea id="gDesc"
+          placeholder="What does completing this look like?" style="min-height:60px"></textarea></div>
+      <div class="mf">
+        <label>Milestones (optional — auto-tracks progress)</label>
+        <div class="goal-ms-editor" id="gMsList"></div>
+        <div class="goal-ms-add">
+          <input type="text" id="gMsInput" placeholder="Add a step, e.g. Outline chapters 1-3"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addModalMilestone();}" />
+          <button type="button" class="btn btn-ghost btn-sm" onclick="addModalMilestone()">Add</button>
+        </div>
+      </div>
+      <div class="m-footer">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('goalModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="goalModalSaveBtn" onclick="saveGoal()">Save goal</button>
+      </div>
+    </div>
+  </div>
+
   <!-- SUBJECT MODAL -->
   <div class="modal-overlay" id="subjectModal" aria-hidden="true">
     <div class="modal-box">
@@ -11411,6 +11940,8 @@
         }
       })();
       tasks = ld('tasks', tasks); goals = ld('goals', goals); txns = ld('finance', txns); subjects = ld('subjects', subjects);
+      finCats = ld('finCats', finCats); goalCats = ld('goalCats', goalCats); budgetLimits = ld('budgets', budgetLimits);
+      renderFinCategories(); renderGoalCategories();
       notes = await ZenAuth.fetchNotes();
       notes.forEach(n => { n.tags = ld('ntags-' + n.id, []); n.color = ld('ncolor-' + n.id, '#1A1A1A'); n.images = ld('nimgs-' + n.id, []); });
       renderOverview(); syncDisplays(); renderSubjects();
@@ -12709,18 +13240,6 @@
       const el = document.getElementById('taskList');
       let vis = tasks.filter(t => !filter || t.name.toLowerCase().includes(filter) || t.course.toLowerCase().includes(filter));
       if (!vis.length) { el.innerHTML = `<div class="empty-msg">${filter ? 'No matching tasks.' : 'No tasks yet!'}</div>`; updateOvStats(); return; }
-      vis = [...vis].sort((a, b) => (a.done !== b.done ? a.done ? 1 : -1 : 0) || (a.due || '').localeCompare(b.due || ''));
-      el.innerHTML = vis.map(t => `<div class="task-item">
-    <div class="task-chk ${t.done ? 'chk' : ''}" onclick="toggleTask(${t.id})"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
-    <div class="task-body"><div class="task-name ${t.done ? 'done' : ''}">${esc(t.name)}</div><div class="task-sub">${esc(t.course)}${t.est ? ` · ~${t.est}min` : ''}</div></div>
-    <div class="task-meta"><span class="tag ${tagCls(t)}">${tagTxt(t)}</span><button class="del-btn" onclick="deleteTask(${t.id})">✕</button></div>
-  </div>`).join('');
-      updateOvStats();
-    }
-    function toggleTask(id) { const t = tasks.find(x => x.id === id); if (!t) return; t.done = !t.done; t.doneOn = t.done ? today() : null; sv('tasks', tasks); refresh(); showToast(t.done ? '✓ Completed!' : 'Reopened', 'success'); }
-    function deleteTask(id) { tasks = tasks.filter(t => t.id !== id); sv('tasks', tasks); refresh(); }
-    function addTask() {
-      const name = document.getElementById('tName').value.trim(); if (!name) { showToast('Enter task name', 'error'); return; }
       tasks.push({ id: Date.now(), name, course: document.getElementById('tCourse').value, due: document.getElementById('tDue').value, priority: document.getElementById('tPriority').value, done: false, note: document.getElementById('tNote').value, est: parseInt(document.getElementById('tEst').value) || 0, addedOn: today(), doneOn: null });
       sv('tasks', tasks); closeModal('taskModal');['tName', 'tDue', 'tNote', 'tEst'].forEach(i => document.getElementById(i).value = '');
       refresh(); renderTodoAnalytics(); showToast('Task added!', 'success');
@@ -12964,16 +13483,520 @@
     }
 
     /* ══ GOALS ══ */
+    let goalCats = ld('goalCats', []);
+    let finCats = ld('finCats', []);
+
+    function mergeCategoryLists(savedList, extraNames) {
+      const out = [];
+      const seen = new Set();
+      [...(savedList || []), ...(extraNames || [])].forEach(raw => {
+        const name = String(raw || '').trim();
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (!seen.has(key)) { seen.add(key); out.push(name); }
+      });
+      return out;
+    }
+
+    function getCatConfig(kind) {
+      if (kind === 'goal') {
+        return {
+          list: goalCats,
+          saveKey: 'goalCats',
+          selectId: 'gCat',
+          delBtnId: 'gCatDelBtn',
+          filterId: 'gFilterCat',
+          filterAllVal: 'all',
+          creatorId: 'gCatCreator',
+          toggleBtnId: 'gCatToggleBtn',
+          toggleDefault: '+ Add / Manage',
+          inputId: 'gNewCat',
+          chipsId: 'gCatChips',
+          legacyExtra: (typeof goals !== 'undefined' ? goals : []).map(g => g.cat)
+        };
+      }
+      return {
+        list: finCats,
+        saveKey: 'finCats',
+        selectId: 'finCat',
+        delBtnId: 'finCatDelBtn',
+        filterId: 'finFilter',
+        filterAllVal: '',
+        creatorId: 'finCatCreator',
+        toggleBtnId: 'finCatToggleBtn',
+        toggleDefault: '+ Add / Manage',
+        inputId: 'finNewCat',
+        chipsId: 'finCatChips',
+        legacyExtra: [
+          ...(typeof txns !== 'undefined' ? txns : []).map(t => t.cat),
+          ...Object.keys((typeof budgetLimits !== 'undefined' && budgetLimits) ? budgetLimits : {})
+        ]
+      };
+    }
+
+    function ensureCategoriesInitialized(kind) {
+      const cfg = getCatConfig(kind);
+      let rawStored = null;
+      try { rawStored = localStorage.getItem(K(cfg.saveKey)); } catch (e) {}
+      if (rawStored === null) {
+        const seeded = mergeCategoryLists([], cfg.legacyExtra);
+        if (kind === 'goal') goalCats = seeded; else finCats = seeded;
+        sv(cfg.saveKey, seeded);
+      }
+    }
+
+    function syncCatDeleteBtn(kind) {
+      const cfg = getCatConfig(kind);
+      const sel = document.getElementById(cfg.selectId);
+      const delBtn = document.getElementById(cfg.delBtnId);
+      if (delBtn) delBtn.disabled = !(sel && sel.value);
+    }
+
+    function toggleCatCreator(kind, forceState) {
+      const cfg = getCatConfig(kind);
+      const box = document.getElementById(cfg.creatorId);
+      const btn = document.getElementById(cfg.toggleBtnId);
+      if (!box) return;
+      const show = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+      box.style.display = show ? 'block' : 'none';
+      if (btn) btn.textContent = show ? 'Done' : cfg.toggleDefault;
+      if (show) {
+        const inp = document.getElementById(cfg.inputId);
+        if (inp) setTimeout(() => inp.focus(), 40);
+      }
+    }
+
+    function renderCategoryUI(kind, preferredVal) {
+      ensureCategoriesInitialized(kind);
+      const cfg = getCatConfig(kind);
+      const allCats = mergeCategoryLists(cfg.list, []);
+      if (kind === 'goal') goalCats = allCats; else finCats = allCats;
+      const sel = document.getElementById(cfg.selectId);
+      const prevSel = preferredVal !== undefined ? preferredVal : (sel ? sel.value : '');
+
+      if (sel) {
+        if (!allCats.length) {
+          sel.innerHTML = '<option value="">-- Create a category --</option>';
+        } else {
+          sel.innerHTML = allCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+          if (prevSel && allCats.includes(prevSel)) sel.value = prevSel;
+        }
+      }
+      syncCatDeleteBtn(kind);
+
+      const filt = document.getElementById(cfg.filterId);
+      if (filt) {
+        const filterCats = mergeCategoryLists(allCats, cfg.legacyExtra);
+        const prevFilt = filt.value || cfg.filterAllVal;
+        filt.innerHTML = `<option value="${cfg.filterAllVal}">All categories</option>` +
+          filterCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        filt.value = filterCats.includes(prevFilt) ? prevFilt : cfg.filterAllVal;
+      }
+
+      const chips = document.getElementById(cfg.chipsId);
+      if (chips) {
+        chips.innerHTML = allCats.length
+          ? allCats.map(c => `<span class="cat-chip"><span>${esc(c)}</span><button type="button" data-cat="${esc(c)}" onclick="removeCustomCategory('${kind}', this.dataset.cat)" title="Delete category">✕</button></span>`).join('')
+          : '<span style="font-size:.7rem;color:var(--ink-faint)">No saved categories yet. Type one above and press Add.</span>';
+      }
+
+      if (!allCats.length) toggleCatCreator(kind, true);
+    }
+
+    function addCustomCategory(kind, explicitName) {
+      ensureCategoriesInitialized(kind);
+      const cfg = getCatConfig(kind);
+      const inp = document.getElementById(cfg.inputId);
+      const raw = (explicitName !== undefined ? explicitName : (inp ? inp.value : '')).trim();
+      if (!raw) { showToast('Enter a category name', 'error'); if (inp) inp.focus(); return null; }
+      const existing = cfg.list.find(c => c.toLowerCase() === raw.toLowerCase());
+      const finalName = existing || raw;
+      if (!existing) {
+        cfg.list.push(finalName);
+        sv(cfg.saveKey, cfg.list);
+      }
+      if (inp && explicitName === undefined) inp.value = '';
+      renderCategoryUI(kind, finalName);
+      if (explicitName === undefined) showToast(`Category "${finalName}" added`, 'success');
+      return finalName;
+    }
+
+    function removeCustomCategory(kind, name) {
+      if (!name) return;
+      ensureCategoriesInitialized(kind);
+      const cfg = getCatConfig(kind);
+      const next = cfg.list.filter(c => c !== name);
+      if (kind === 'goal') goalCats = next; else finCats = next;
+      sv(cfg.saveKey, next);
+      renderCategoryUI(kind);
+      showToast(`Category "${name}" deleted`, 'success');
+    }
+
+    function deleteSelectedCategory(kind) {
+      const cfg = getCatConfig(kind);
+      const sel = document.getElementById(cfg.selectId);
+      const name = sel ? sel.value : '';
+      if (!name) { showToast('No category selected', 'error'); return; }
+      removeCustomCategory(kind, name);
+    }
+
+    function renderGoalCategories(preferredVal) { renderCategoryUI('goal', preferredVal); }
+    function addGoalCategory() { return addCustomCategory('goal'); }
+    function renderFinCategories(preferredVal) { renderCategoryUI('fin', preferredVal); }
+    function addFinCategory() { return addCustomCategory('fin'); }
+
     let goals = ld('goals', []);
-    function addGoal() { const title = document.getElementById('gTitle').value.trim(), date = document.getElementById('gDate').value; if (!title || !date) { showToast('Enter title and date', 'error'); return; } goals.push({ id: Date.now(), title, desc: document.getElementById('gDesc').value, date, cat: document.getElementById('gCat').value, progress: parseInt(document.getElementById('gProg').value) || 0 }); sv('goals', goals);['gTitle', 'gDate', 'gDesc'].forEach(i => document.getElementById(i).value = ''); document.getElementById('gProg').value = 0; document.getElementById('gProgVal').textContent = '0%'; renderGoals(); updateOvStats(); showToast('Goal added!', 'success'); }
-    function deleteGoal(id) { goals = goals.filter(g => g.id !== id); sv('goals', goals); renderGoals(); updateOvStats(); }
-    function setGoalProgress(id, v) { const g = goals.find(x => x.id === id); if (!g) return; g.progress = +v; sv('goals', goals); renderGoals(); }
+    let goalFilter = 'all';
+    let modalMilestones = [];
+
+    function fmtGoalDate(dateStr) {
+      if (!dateStr) return '';
+      try {
+        const dt = new Date(dateStr + 'T00:00:00');
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch { return dateStr; }
+    }
+
+    function computeGoalProgress(g) {
+      if (Array.isArray(g.milestones) && g.milestones.length > 0) {
+        const doneCnt = g.milestones.filter(m => m.done).length;
+        return Math.round((doneCnt / g.milestones.length) * 100);
+      }
+      return Math.max(0, Math.min(100, Number(g.progress) || 0));
+    }
+
+    function syncGoalMilestoneProgress(g) {
+      if (Array.isArray(g.milestones) && g.milestones.length > 0) {
+        g.progress = computeGoalProgress(g);
+      }
+      g.completedAt = g.progress >= 100 ? (g.completedAt || Date.now()) : null;
+    }
+
+    function renderModalMilestones() {
+      const wrap = document.getElementById('gMsList');
+      const progWrap = document.getElementById('gProgWrap');
+      if (!wrap) return;
+      if (progWrap) {
+        progWrap.style.opacity = modalMilestones.length ? '0.45' : '1';
+        progWrap.style.pointerEvents = modalMilestones.length ? 'none' : 'auto';
+      }
+      if (!modalMilestones.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = modalMilestones.map((m, idx) => `
+        <div class="goal-ms-row">
+          <input type="checkbox" ${m.done ? 'checked' : ''} onchange="modalMilestones[${idx}].done=this.checked; renderModalMilestones();" />
+          <span style="${m.done ? 'text-decoration:line-through;color:var(--ink-faint)' : ''}">${esc(m.text)}</span>
+          <button type="button" class="del-btn" onclick="modalMilestones.splice(${idx},1); renderModalMilestones();" title="Remove step">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addModalMilestone() {
+      const inp = document.getElementById('gMsInput');
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      modalMilestones.push({ text, done: false });
+      inp.value = '';
+      renderModalMilestones();
+      inp.focus();
+    }
+
+    function openGoalModal(editId = null) {
+      const g = editId ? goals.find(x => x.id === editId) : null;
+      document.getElementById('gEditId').value = g ? String(g.id) : '';
+      document.getElementById('goalModalTitle').textContent = g ? 'Edit goal' : 'New goal';
+      document.getElementById('goalModalSaveBtn').textContent = g ? 'Update goal' : 'Save goal';
+      document.getElementById('gTitle').value = g ? g.title : '';
+      document.getElementById('gDate').value = g ? g.date : dateOff(14);
+      document.getElementById('gNewCat').value = '';
+      renderGoalCategories(g ? g.cat : undefined);
+      toggleCatCreator('goal', goalCats.length === 0);
+      document.getElementById('gPriority').value = g ? (g.priority || 'medium') : 'medium';
+      document.getElementById('gDesc').value = g ? (g.desc || '') : '';
+      const progVal = g ? (Number(g.progress) || 0) : 0;
+      document.getElementById('gProg').value = progVal;
+      document.getElementById('gProgVal').textContent = progVal + '%';
+      document.getElementById('gMsInput').value = '';
+      modalMilestones = g && Array.isArray(g.milestones) ? g.milestones.map(m => ({ text: m.text, done: !!m.done })) : [];
+      renderModalMilestones();
+      openModal('goalModal');
+      setTimeout(() => document.getElementById('gTitle').focus(), 60);
+    }
+
+    function saveGoal() {
+      const editId = document.getElementById('gEditId').value;
+      const title = document.getElementById('gTitle').value.trim();
+      const date = document.getElementById('gDate').value;
+      const desc = document.getElementById('gDesc').value.trim();
+      const typedCat = (document.getElementById('gNewCat')?.value || '').trim();
+      let cat = document.getElementById('gCat').value;
+      if (typedCat) {
+        cat = addCustomCategory('goal', typedCat) || cat;
+        document.getElementById('gNewCat').value = '';
+      }
+      if (!cat) { showToast('Create or select a category first', 'error'); toggleCatCreator('goal', true); return; }
+      const priority = document.getElementById('gPriority').value || 'medium';
+      const pendingMs = document.getElementById('gMsInput').value.trim();
+      if (pendingMs) modalMilestones.push({ text: pendingMs, done: false });
+
+      if (!title || !date) { showToast('Enter goal title and target date', 'error'); return; }
+
+      const manualProg = parseInt(document.getElementById('gProg').value, 10) || 0;
+      if (editId) {
+        const idx = goals.findIndex(x => String(x.id) === String(editId));
+        if (idx !== -1) {
+          goals[idx] = {
+            ...goals[idx],
+            title,
+            desc,
+            date,
+            cat,
+            priority,
+            milestones: modalMilestones.map(m => ({ ...m })),
+            progress: modalMilestones.length ? 0 : manualProg
+          };
+          syncGoalMilestoneProgress(goals[idx]);
+          showToast('Goal updated', 'success');
+        }
+      } else {
+        const newGoal = {
+          id: Date.now(),
+          title,
+          desc,
+          date,
+          cat,
+          priority,
+          milestones: modalMilestones.map(m => ({ ...m })),
+          progress: manualProg,
+          createdAt: Date.now(),
+          completedAt: null
+        };
+        syncGoalMilestoneProgress(newGoal);
+        goals.push(newGoal);
+        showToast('Goal created', 'success');
+      }
+
+      sv('goals', goals);
+      closeModal('goalModal');
+      renderGoals();
+      updateOvStats();
+    }
+
+    function deleteGoal(id) {
+      goals = goals.filter(g => g.id !== id);
+      sv('goals', goals);
+      renderGoals();
+      updateOvStats();
+      showToast('Goal removed', 'success');
+    }
+
+    function setGoalProgress(id, v) {
+      const g = goals.find(x => x.id === id);
+      if (!g) return;
+      g.progress = Math.max(0, Math.min(100, Number(v) || 0));
+      g.completedAt = g.progress >= 100 ? (g.completedAt || Date.now()) : null;
+      sv('goals', goals);
+      renderGoals();
+      updateOvStats();
+    }
+
+    function stepGoalProgress(id, delta) {
+      const g = goals.find(x => x.id === id);
+      if (!g) return;
+      setGoalProgress(id, (Number(g.progress) || 0) + delta);
+    }
+
+    function toggleGoalDone(id) {
+      const g = goals.find(x => x.id === id);
+      if (!g) return;
+      const willDone = g.progress < 100;
+      if (Array.isArray(g.milestones) && g.milestones.length) {
+        g.milestones.forEach(m => { m.done = willDone; });
+      }
+      g.progress = willDone ? 100 : 0;
+      g.completedAt = willDone ? Date.now() : null;
+      sv('goals', goals);
+      renderGoals();
+      updateOvStats();
+      showToast(willDone ? 'Goal completed' : 'Goal reopened', 'success');
+    }
+
+    function toggleGoalMilestone(goalId, msIdx) {
+      const g = goals.find(x => x.id === goalId);
+      if (!g || !Array.isArray(g.milestones) || !g.milestones[msIdx]) return;
+      g.milestones[msIdx].done = !g.milestones[msIdx].done;
+      syncGoalMilestoneProgress(g);
+      sv('goals', goals);
+      renderGoals();
+      updateOvStats();
+    }
+
+    function addQuickMilestone(goalId, inputEl) {
+      const text = (inputEl?.value || '').trim();
+      if (!text) return;
+      const g = goals.find(x => x.id === goalId);
+      if (!g) return;
+      if (!Array.isArray(g.milestones)) g.milestones = [];
+      g.milestones.push({ text, done: false });
+      syncGoalMilestoneProgress(g);
+      sv('goals', goals);
+      renderGoals();
+      updateOvStats();
+    }
+
+    function setGoalFilter(filter, btn) {
+      goalFilter = filter;
+      document.querySelectorAll('#goalFilterPills .tf-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderGoals();
+    }
+
     function renderGoals() {
       const gr = document.getElementById('goalsGrid');
-      if (!goals.length) { gr.innerHTML = '<div class="empty-msg" style="grid-column:1/-1">No goals yet.</div>'; return; }
-      gr.innerHTML = goals.map(g => {
-        const d = daysLeft(g.date); const bc = g.progress >= 100 ? 'done-b' : d < 0 ? 'ov' : ''; const dn = g.progress >= 100 ? '✓' : Math.abs(d); const dl = g.progress >= 100 ? 'Done' : d < 0 ? 'overdue' : d === 0 ? 'Today' : 'days left';
-        return `<div class="goal-card"><div class="gc-top"><div><div class="gc-title">${esc(g.title)}</div>${g.desc ? `<div class="gc-desc">${esc(g.desc)}</div>` : ''}<div style="margin-top:6px"><span class="tag tag-muted">${esc(g.cat)}</span></div></div><div class="gc-badge ${bc}"><div class="gc-num">${dn}</div><div class="gc-lbl">${dl}</div></div></div><div class="gc-prog"><div class="gc-prog-fill" style="width:${g.progress}%"></div></div><div class="gc-footer"><span>${g.progress}% complete</span><div style="display:flex;align-items:center;gap:8px"><input type="range" min="0" max="100" value="${g.progress}" style="width:80px;accent-color:var(--ink)" onchange="setGoalProgress(${g.id},this.value)"/><button class="del-btn" onclick="deleteGoal(${g.id})">✕</button></div></div></div>`;
+      if (!gr) return;
+      renderGoalCategories();
+
+      const activeList = goals.filter(g => (g.progress || 0) < 100);
+      const doneList = goals.filter(g => (g.progress || 0) >= 100);
+      const soonList = activeList.filter(g => { const d = daysLeft(g.date); return d >= 0 && d <= 7; });
+      const avgProg = goals.length ? Math.round(goals.reduce((s, g) => s + (Number(g.progress) || 0), 0) / goals.length) : 0;
+
+      const sActive = document.getElementById('gStatActive');
+      const sDone = document.getElementById('gStatDone');
+      const sSoon = document.getElementById('gStatSoon');
+      const sAvg = document.getElementById('gStatAvg');
+      if (sActive) sActive.textContent = activeList.length;
+      if (sDone) sDone.textContent = doneList.length;
+      if (sSoon) sSoon.textContent = soonList.length;
+      if (sAvg) sAvg.textContent = avgProg + '%';
+
+      const catStrip = document.getElementById('goalsCatSummary');
+      if (catStrip) {
+        const cats = {};
+        goals.forEach(g => {
+          const c = g.cat || 'Personal';
+          if (!cats[c]) cats[c] = { total: 0, done: 0 };
+          cats[c].total++;
+          if ((g.progress || 0) >= 100) cats[c].done++;
+        });
+        catStrip.innerHTML = Object.entries(cats).map(([name, c]) =>
+          `<span class="gc-cat-chip"><span>${esc(name)}</span><strong>${c.done}/${c.total}</strong></span>`
+        ).join('');
+      }
+
+      const query = (document.getElementById('gSearch')?.value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('gFilterCat')?.value || 'all';
+      const sortBy = document.getElementById('gSortBy')?.value || 'due';
+      const prioRank = { high: 0, medium: 1, low: 2 };
+
+      let list = goals.filter(g => {
+        const prog = Number(g.progress) || 0;
+        const d = daysLeft(g.date);
+        if (goalFilter === 'active' && prog >= 100) return false;
+        if (goalFilter === 'done' && prog < 100) return false;
+        if (goalFilter === 'soon' && (prog >= 100 || d < 0 || d > 7)) return false;
+        if (goalFilter === 'overdue' && (prog >= 100 || d >= 0)) return false;
+        if (catFilter !== 'all' && (g.cat || 'Personal') !== catFilter) return false;
+        if (query && !(g.title + ' ' + (g.desc || '') + ' ' + (g.cat || '')).toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === 'priority') {
+          const pa = prioRank[a.priority || 'medium'] ?? 1;
+          const pb = prioRank[b.priority || 'medium'] ?? 1;
+          if (pa !== pb) return pa - pb;
+          return daysLeft(a.date) - daysLeft(b.date);
+        }
+        if (sortBy === 'progress') return (b.progress || 0) - (a.progress || 0);
+        if (sortBy === 'newest') return (b.id || 0) - (a.id || 0);
+        const aDone = (a.progress || 0) >= 100 ? 1 : 0;
+        const bDone = (b.progress || 0) >= 100 ? 1 : 0;
+        if (aDone !== bDone) return aDone - bDone;
+        return daysLeft(a.date) - daysLeft(b.date);
+      });
+
+      if (!goals.length) {
+        gr.innerHTML = `<div class="empty-msg" style="grid-column:1/-1;padding:38px 18px">No goals yet. Click <strong>+ New goal</strong> to set your first target.</div>`;
+        return;
+      }
+      if (!list.length) {
+        gr.innerHTML = `<div class="empty-msg" style="grid-column:1/-1;padding:32px 18px">No goals match the current filters.</div>`;
+        return;
+      }
+
+      gr.innerHTML = list.map(g => {
+        const prog = Number(g.progress) || 0;
+        const isDone = prog >= 100;
+        const d = daysLeft(g.date);
+        const bc = isDone ? 'done-b' : d < 0 ? 'ov' : d <= 3 ? 'soon' : '';
+        const dn = isDone ? '✓' : Math.abs(d);
+        const dl = isDone ? 'Done' : d < 0 ? 'overdue' : d === 0 ? 'Today' : d === 1 ? 'day left' : 'days left';
+        const prio = g.priority || 'medium';
+        const ms = Array.isArray(g.milestones) ? g.milestones : [];
+        const msDone = ms.filter(m => m.done).length;
+
+        const milestonesHtml = `
+          <div class="gc-milestones">
+            <div class="gc-ms-hdr">
+              <span>Milestones</span>
+              <span>${ms.length ? `${msDone}/${ms.length}` : 'None'}</span>
+            </div>
+            ${ms.map((m, idx) => `
+              <label class="gc-ms-item ${m.done ? 'done' : ''}">
+                <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleGoalMilestone(${g.id}, ${idx})" />
+                <span>${esc(m.text)}</span>
+              </label>
+            `).join('')}
+            <div class="gc-ms-quick">
+              <input type="text" placeholder="+ Add step and press Enter"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickMilestone(${g.id}, this);}" />
+            </div>
+          </div>`;
+
+        const progressControls = ms.length
+          ? `<button class="gc-mini-btn ${isDone ? 'done-btn' : ''}" onclick="toggleGoalDone(${g.id})">${isDone ? 'Reopen' : 'Complete'}</button>`
+          : `<button class="gc-mini-btn" onclick="stepGoalProgress(${g.id}, -10)">-10%</button>
+             <button class="gc-mini-btn" onclick="stepGoalProgress(${g.id}, 10)">+10%</button>
+             <input type="range" min="0" max="100" value="${prog}" style="width:72px;accent-color:var(--ink)" onchange="setGoalProgress(${g.id},this.value)" />
+             <button class="gc-mini-btn ${isDone ? 'done-btn' : ''}" onclick="toggleGoalDone(${g.id})">${isDone ? 'Reopen' : 'Done'}</button>`;
+
+        return `
+          <div class="goal-card ${isDone ? 'is-done' : ''}">
+            <div class="gc-top">
+              <div style="min-width:0">
+                <div class="gc-title">${esc(g.title)}</div>
+                ${g.desc ? `<div class="gc-desc">${esc(g.desc)}</div>` : ''}
+                <div class="gc-meta">
+                  <span class="tag tag-muted">${esc(g.cat || 'Personal')}</span>
+                  <span class="gc-prio ${prio}">${esc(prio)}</span>
+                  <span class="gc-due-txt">${esc(fmtGoalDate(g.date))}</span>
+                </div>
+              </div>
+              <div class="gc-badge ${bc}">
+                <div class="gc-num">${dn}</div>
+                <div class="gc-lbl">${dl}</div>
+              </div>
+            </div>
+            ${milestonesHtml}
+            <div class="gc-prog-wrap">
+              <div class="gc-prog-row">
+                <span>Progress</span>
+                <span>${prog}%</span>
+              </div>
+              <div class="gc-prog"><div class="gc-prog-fill" style="width:${prog}%"></div></div>
+              <div class="gc-footer">
+                <div class="gc-actions">${progressControls}</div>
+                <div class="gc-actions">
+                  <button class="gc-mini-btn" onclick="openGoalModal(${g.id})">Edit</button>
+                  <button class="del-btn" onclick="deleteGoal(${g.id})" title="Delete goal">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
       }).join('');
     }
 
@@ -13081,12 +14104,20 @@
       const desc = document.getElementById('finDesc').value.trim(), amt = parseFloat(document.getElementById('finAmt').value);
       const date = document.getElementById('finDate').value || today();
       if (!desc || !amt || amt <= 0) { showToast('Enter description and amount', 'error'); return; }
-      txns.push({ id: Date.now(), type: finType, desc, amount: amt, cat: document.getElementById('finCat').value, date });
+      const typedCat = (document.getElementById('finNewCat')?.value || '').trim();
+      let cat = document.getElementById('finCat').value;
+      if (typedCat) {
+        cat = addCustomCategory('fin', typedCat) || cat;
+        document.getElementById('finNewCat').value = '';
+      }
+      if (!cat) { showToast('Create a category first', 'error'); toggleCatCreator('fin', true); return; }
+      txns.push({ id: Date.now(), type: finType, desc, amount: amt, cat, date });
       sv('finance', txns); document.getElementById('finDesc').value = ''; document.getElementById('finAmt').value = '';
       renderFinance(); renderAnalytics(); updateOvStats(); showToast('Transaction added!', 'success');
     }
     function deleteTransaction(id) { txns = txns.filter(t => t.id !== id); sv('finance', txns); renderFinance(); renderAnalytics(); updateOvStats(); }
     function renderFinance() {
+      renderFinCategories();
       const filter = document.getElementById('finFilter').value;
       const vis = [...txns].filter(t => !filter || t.cat === filter).sort((a, b) => b.date.localeCompare(a.date));
       const inc = txns.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
@@ -15142,6 +16173,11 @@
       if (!amt || amt < 1) { showToast('Enter a valid amount', 'error'); return; }
       budgetLimits[cat] = amt;
       sv('budgets', budgetLimits);
+      if (!finCats.some(c => c.toLowerCase() === cat.toLowerCase())) {
+        finCats.push(cat);
+        sv('finCats', finCats);
+      }
+      renderFinCategories();
       document.getElementById('budgNewCat').value = '';
       document.getElementById('budgNewAmt').value = '';
       document.getElementById('budgetAddRow').style.display = 'none';
