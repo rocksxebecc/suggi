@@ -11939,7 +11939,7 @@
           if (unEl) { unEl.textContent = 'Set up @username'; unEl.style.color = 'var(--warn)'; }
         }
       })();
-      tasks = ld('tasks', tasks); goals = ld('goals', goals); txns = ld('finance', txns); subjects = ld('subjects', subjects);
+      tasks = sanitizeTasks(ld('tasks', tasks)); goals = ld('goals', goals); txns = ld('finance', txns); subjects = ld('subjects', subjects);
       finCats = ld('finCats', finCats); goalCats = ld('goalCats', goalCats); budgetLimits = ld('budgets', budgetLimits);
       renderFinCategories(); renderGoalCategories();
       notes = await ZenAuth.fetchNotes();
@@ -13233,13 +13233,33 @@
 
 
     /* ══ TASKS ══ */
-    let tasks = ld('tasks', []);
+    function sanitizeTasks(arr) {
+      if (!Array.isArray(arr)) return [];
+      const cleaned = arr.filter(t => t && typeof t.name === 'string' && t.name.trim() !== '');
+      if (cleaned.length !== arr.length) {
+        try { sv('tasks', cleaned); } catch (e) {}
+      }
+      return cleaned;
+    }
+    let tasks = sanitizeTasks(ld('tasks', []));
     function tagCls(t) { if (t.done) return 'tag-muted'; const d = t.due ? daysLeft(t.due) : null; if (d !== null && d < 0) return 'tag-error'; if (t.priority === 'high' || d === 0) return 'tag-amber'; if (d !== null && d <= 3) return 'tag-amber'; return 'tag-muted'; }
     function tagTxt(t) { if (t.done) return 'Done'; if (!t.due) return t.priority === 'high' ? 'High priority' : 'No due date'; return fmtDays(daysLeft(t.due)); }
     function renderTaskList(filter = '') {
       const el = document.getElementById('taskList');
       let vis = tasks.filter(t => !filter || t.name.toLowerCase().includes(filter) || t.course.toLowerCase().includes(filter));
       if (!vis.length) { el.innerHTML = `<div class="empty-msg">${filter ? 'No matching tasks.' : 'No tasks yet!'}</div>`; updateOvStats(); return; }
+      vis = [...vis].sort((a, b) => (a.done !== b.done ? a.done ? 1 : -1 : 0) || (a.due || '').localeCompare(b.due || ''));
+      el.innerHTML = vis.map(t => `<div class="task-item">
+    <div class="task-chk ${t.done ? 'chk' : ''}" onclick="toggleTask(${t.id})"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+    <div class="task-body"><div class="task-name ${t.done ? 'done' : ''}">${esc(t.name)}</div><div class="task-sub">${esc(t.course)}${t.est ? ` · ~${t.est}min` : ''}</div></div>
+    <div class="task-meta"><span class="tag ${tagCls(t)}">${tagTxt(t)}</span><button class="del-btn" onclick="deleteTask(${t.id})">✕</button></div>
+  </div>`).join('');
+      updateOvStats();
+    }
+    function toggleTask(id) { const t = tasks.find(x => x.id === id); if (!t) return; t.done = !t.done; t.doneOn = t.done ? today() : null; sv('tasks', tasks); refresh(); showToast(t.done ? '✓ Completed!' : 'Reopened', 'success'); }
+    function deleteTask(id) { tasks = tasks.filter(t => t.id !== id); sv('tasks', tasks); refresh(); }
+    function addTask() {
+      const name = document.getElementById('tName').value.trim(); if (!name) { showToast('Enter task name', 'error'); return; }
       tasks.push({ id: Date.now(), name, course: document.getElementById('tCourse').value, due: document.getElementById('tDue').value, priority: document.getElementById('tPriority').value, done: false, note: document.getElementById('tNote').value, est: parseInt(document.getElementById('tEst').value) || 0, addedOn: today(), doneOn: null });
       sv('tasks', tasks); closeModal('taskModal');['tName', 'tDue', 'tNote', 'tEst'].forEach(i => document.getElementById(i).value = '');
       refresh(); renderTodoAnalytics(); showToast('Task added!', 'success');
