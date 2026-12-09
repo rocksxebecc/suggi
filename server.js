@@ -44,6 +44,23 @@ const MIME = {
   '.webm': 'video/webm',
 };
 
+function readBodyString(req) {
+  return new Promise((resolve, reject) => {
+    if (req.readableEnded) {
+      if (req.body !== undefined) {
+        if (typeof req.body === 'string') return resolve(req.body);
+        if (Buffer.isBuffer(req.body)) return resolve(req.body.toString('utf8'));
+        return resolve(JSON.stringify(req.body));
+      }
+      return resolve('');
+    }
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => resolve(body));
+    req.on('error', reject);
+  });
+}
+
 // ── Proxy request to Groq ──────────────────────────────────────
 function proxyMath(req, res) {
   if (!GROQ_API_KEY) {
@@ -52,9 +69,7 @@ function proxyMath(req, res) {
     return;
   }
 
-  let body = '';
-  req.on('data', chunk => body += chunk);
-  req.on('end', () => {
+  readBodyString(req).then((body) => {
     const options = {
       hostname: 'api.groq.com',
       path:     '/openai/v1/chat/completions',
@@ -76,6 +91,9 @@ function proxyMath(req, res) {
     });
     proxy.write(body);
     proxy.end();
+  }).catch(err => {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: { message: `Invalid request body: ${err.message}` } }));
   });
 }
 
@@ -281,9 +299,7 @@ function enhancePromptWithGemini(userPrompt) {
 }
 
 function proxyEnhancePrompt(req, res) {
-  let body = '';
-  req.on('data', chunk => body += chunk);
-  req.on('end', async () => {
+  readBodyString(req).then(async (body) => {
     let parsed = {};
     try { parsed = JSON.parse(body); } catch(e) {}
     const prompt = (parsed.prompt || '').trim();
@@ -300,13 +316,14 @@ function proxyEnhancePrompt(req, res) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: e.message, prompt: prompt }));
     }
+  }).catch(e => {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: e.message }));
   });
 }
 
 function proxyImage(req, res) {
-  let body = '';
-  req.on('data', chunk => body += chunk);
-  req.on('end', async () => {
+  readBodyString(req).then(async (body) => {
     let parsed = {};
     try { parsed = JSON.parse(body); } catch (e) {}
     let prompt = parsed.prompt || '';
@@ -340,6 +357,9 @@ function proxyImage(req, res) {
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: { message: err.message, retryAfter: null } }));
     }
+  }).catch(err => {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: { message: err.message } }));
   });
 }
 
@@ -373,9 +393,7 @@ function proxyPdf2Ppt(req, res) {
     return;
   }
 
-  let body = '';
-  req.on('data', chunk => body += chunk);
-  req.on('end', () => {
+  readBodyString(req).then((body) => {
     let parsed = {};
     try { parsed = JSON.parse(body); } catch (e) {}
 
@@ -730,6 +748,9 @@ Return ONLY valid JSON matching this schema:
     } else {
       callGroq(0);
     }
+  }).catch(err => {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: err.message }));
   });
 }
 
@@ -745,9 +766,7 @@ function proxyWord2PdfAi(req, res) {
     return;
   }
 
-  let body = '';
-  req.on('data', chunk => body += chunk);
-  req.on('end', () => {
+  readBodyString(req).then((body) => {
     let parsed = {};
     try { parsed = JSON.parse(body); } catch (e) {}
 
@@ -866,20 +885,26 @@ CRITICAL INSTRUCTIONS:
     }
 
     callGemini(0);
+  }).catch(err => {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: err.message }));
   });
 }
 
-function handleApi(req, res) {
+function handleApi(req, res, overridePathname) {
   // CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
-  const parsedUrl = url.parse(req.url);
-  const pathname = parsedUrl.pathname;
+  const parsedUrl = url.parse(req.url || '/', true);
+  const pathname = overridePathname || (parsedUrl.query && parsedUrl.query.__api_path ? '/api/' + parsedUrl.query.__api_path : parsedUrl.pathname);
 
-  if (req.method === 'POST' && pathname === '/api/math') {
+  if (pathname === '/api/noop') {
+    res.writeHead(204);
+    res.end();
+  } else if (req.method === 'POST' && pathname === '/api/math') {
     proxyMath(req, res);
   } else if (req.method === 'POST' && pathname === '/api/generate-image') {
     proxyImage(req, res);
