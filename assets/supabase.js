@@ -449,14 +449,19 @@ async function checkSubscription() {
   const client = getSupabaseClient();
   if (!client) return null;
 
-  // Get current user id explicitly - never rely on RLS alone
-  const { data: { user } } = await client.auth.getUser();
-  if (!user) return null;
+  // Get current user id quickly from local session, falling back to network getUser
+  const session = await getSession();
+  let uid = session?.user?.id;
+  if (!uid) {
+    const { data: { user } } = await client.auth.getUser();
+    uid = user?.id;
+  }
+  if (!uid) return null;
 
   const { data, error } = await client
     .from('subscriptions')
     .select('*')
-    .eq('user_id', user.id)
+    .eq('user_id', uid)
     .eq('status', 'active')
     .order('created_at', { ascending: false })
     .limit(1);
@@ -520,6 +525,66 @@ async function sendWelcomeEmailIfNew() {
   }
 }
 
+// ── 8. Workspace Cloud Sync (Subjects, Tasks, Goals, Finance, Focus, Budgets) ──
+async function fetchWorkspace() {
+  const client = getSupabaseClient();
+  if (!client) return { data: {}, exists: false, error: new Error('Supabase not initialised') };
+  const session = await getSession();
+  let uid = session?.user?.id;
+  if (!uid) {
+    const user = await getUserAsync();
+    uid = user?.id;
+  }
+  if (!uid) return { data: {}, exists: false, error: new Error('Not authenticated') };
+
+  const { data, error } = await client
+    .from('user_workspace')
+    .select('data')
+    .eq('user_id', uid)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[Zenspace] fetchWorkspace error:', error.message);
+    return { data: {}, exists: false, error };
+  }
+  return { data: (data && data.data) || {}, exists: !!data, error: null };
+}
+
+async function patchWorkspace(patch) {
+  if (!patch || typeof patch !== 'object' || !Object.keys(patch).length) return { error: null };
+  const client = getSupabaseClient();
+  if (!client) return { error: new Error('Supabase not initialised') };
+  const session = await getSession();
+  let uid = session?.user?.id;
+  if (!uid) {
+    const user = await getUserAsync();
+    uid = user?.id;
+  }
+  if (!uid) return { error: new Error('Not authenticated') };
+
+  // Prefer atomic JSONB merge RPC so concurrent tabs/iframes do not clobber each other
+  const { error: rpcErr } = await client.rpc('merge_user_workspace', { p_patch: patch });
+  if (!rpcErr) return { error: null };
+
+  // Fallback if RPC wasn't created yet: read-merge-upsert
+  if (rpcErr.code === 'PGRST202' || (rpcErr.message && rpcErr.message.includes('merge_user_workspace'))) {
+    const { data: row, error: selErr } = await client
+      .from('user_workspace')
+      .select('data')
+      .eq('user_id', uid)
+      .maybeSingle();
+    if (selErr) return { error: selErr };
+    const merged = Object.assign({}, (row && row.data) || {}, patch);
+    const { error: upErr } = await client
+      .from('user_workspace')
+      .upsert({ user_id: uid, data: merged, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    return { error: upErr };
+  }
+
+  console.error('[Zenspace] patchWorkspace error:', rpcErr.message);
+  return { error: rpcErr };
+}
+
 // ── 9. Expose on window for use in inline <script> tags ──────────────────
 window.ZenAuth = {
   initSupabase,
@@ -540,6 +605,9 @@ window.ZenAuth = {
   fetchNotes,
   upsertNote,
   deleteNoteById,
+  // Workspace Sync
+  fetchWorkspace,
+  patchWorkspace,
   // Subscription
   checkSubscription,
   invalidateSubCache,

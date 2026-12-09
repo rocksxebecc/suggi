@@ -2591,7 +2591,6 @@
       loadThemeSetting();
       loadCustomKeySettings();
       buildExamples();
-      loadHistory();
       renderTopics(STATE.subject);
       updateAgentStatus();
 
@@ -2603,6 +2602,7 @@
             document.getElementById('navName').textContent = p.name || p.email;
             if (document.getElementById('navAvatar')) document.getElementById('navAvatar').textContent = (p.name || p.email || 'U')[0].toUpperCase();
           }
+          await loadHistory();
         } catch (e) { }
       }
     });
@@ -3524,13 +3524,34 @@ Be mathematically precise and rigorous. Never make computational errors. Double-
       }
     });
 
+    let _histSaveTimer = null;
     function saveHistory() {
-      try { localStorage.setItem('zs-math-hist-v2', JSON.stringify(STATE.history)); } catch (e) { }
+      if (typeof ZenAuth === 'undefined' || !ZenAuth.patchWorkspace) return;
+      clearTimeout(_histSaveTimer);
+      _histSaveTimer = setTimeout(() => {
+        ZenAuth.patchWorkspace({ mathHistory: STATE.history }).catch(() => {});
+      }, 150);
     }
-    function loadHistory() {
+    async function loadHistory() {
       try {
-        const saved = localStorage.getItem('zs-math-hist-v2');
-        if (saved) STATE.history = JSON.parse(saved);
+        if (typeof ZenAuth === 'undefined' || !ZenAuth.fetchWorkspace) return;
+        const { data, error } = await ZenAuth.fetchWorkspace();
+        if (!error && Array.isArray(data?.mathHistory)) {
+          STATE.history = data.mathHistory;
+        }
+        const legacyRaw = localStorage.getItem('zs-math-hist-v2');
+        if (legacyRaw) {
+          if (!error && !Array.isArray(data?.mathHistory)) {
+            try {
+              const parsed = JSON.parse(legacyRaw);
+              if (Array.isArray(parsed) && parsed.length) {
+                STATE.history = parsed;
+                await ZenAuth.patchWorkspace({ mathHistory: STATE.history });
+              }
+            } catch (_) {}
+          }
+          if (!error) localStorage.removeItem('zs-math-hist-v2');
+        }
         renderHistList();
       } catch (e) { }
     }

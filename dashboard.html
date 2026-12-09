@@ -3970,7 +3970,7 @@
       <a class="nav-link" href="#" data-sec="financeSec">Finance</a>
       <a class="nav-link" href="#" data-sec="notesSec">Notes</a>
       <a class="nav-link" href="#" data-sec="serversSec">Servers</a>
-      <a class="nav-link" href="javascript:void(0)" onclick="goTo('zenLabsSec')" data-sec="zenLabsSec"
+      <a class="nav-link" href="#" data-sec="zenLabsSec"
         style="display:flex;align-items:center;gap:6px">
         <svg viewBox="0 0 24 24"
           style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
@@ -4065,7 +4065,7 @@
           <polyline points="13 2 13 9 20 9" />
         </svg>Documents</button>
       <span class="sidebar-label" style="margin-top:10px">ZenLabs</span>
-      <button class="sidebar-link" onclick="goTo('zenLabsSec')" data-sec="zenLabsSec"><svg viewBox="0 0 24 24"
+      <button class="sidebar-link" data-sec="zenLabsSec"><svg viewBox="0 0 24 24"
           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path
             d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
@@ -11939,12 +11939,35 @@
           if (unEl) { unEl.textContent = 'Set up @username'; unEl.style.color = 'var(--warn)'; }
         }
       })();
-      tasks = sanitizeTasks(ld('tasks', tasks)); goals = ld('goals', goals); txns = ld('finance', txns); subjects = ld('subjects', subjects);
-      finCats = ld('finCats', finCats); goalCats = ld('goalCats', goalCats); budgetLimits = ld('budgets', budgetLimits);
+      const wsRes = await ZenAuth.fetchWorkspace();
+      if (wsRes.error) {
+        const msg = (wsRes.error.message || '').toLowerCase();
+        if (wsRes.error.code === '42P01' || msg.includes('user_workspace')) {
+          _wsTableMissing = true;
+          showToast('Run workspace_sync_patch.sql in Supabase SQL Editor to enable cloud storage.', 'error', 6000);
+        } else {
+          showToast('Could not load cloud workspace: ' + wsRes.error.message, 'error');
+        }
+      } else {
+        WS_DATA = (wsRes.data && typeof wsRes.data === 'object') ? { ...wsRes.data } : {};
+        await migrateLegacyLocalStorageToSupabase(wsRes.exists);
+      }
+      _wsLoaded = true;
+
+      tasks = sanitizeTasks(ld('tasks', []));
+      goals = ld('goals', []);
+      txns = ld('finance', []);
+      subjects = ld('subjects', []);
+      finCats = ld('finCats', []);
+      goalCats = ld('goalCats', []);
+      budgetLimits = ld('budgets', {});
+      privateHidden = ld('privateFolderHidden', false) === true || ld('privateFolderHidden', '0') === '1';
+      if (!dbPrivatePwdHash && ld('privatePwdHash', null)) dbPrivatePwdHash = ld('privatePwdHash', null);
       renderFinCategories(); renderGoalCategories();
+
       notes = await ZenAuth.fetchNotes();
       notes.forEach(n => { n.tags = ld('ntags-' + n.id, []); n.color = ld('ncolor-' + n.id, '#1A1A1A'); n.images = ld('nimgs-' + n.id, []); });
-      renderOverview(); syncDisplays(); renderSubjects();
+      renderOverview(); syncDisplays(); renderSubjects(); renderTodo(); renderTodoAnalytics(); renderGoals(); renderFinance(); renderAnalytics(); renderFocusHistory(); renderNotesList();
       // Apply private folder hidden state on load
       applyPrivateFolderVisibility();
       // ══ SUBSCRIPTION CHECK ══
@@ -12844,24 +12867,42 @@
       }
     }
 
-    async function goTo(id) {
-      // ── For premium sections: refresh sub status but ALLOW navigation ──
-      // The section will be visible (preview mode) but blocked by overlay if not Pro
-      if (PREMIUM_SECTIONS.has(id)) {
-        ZenAuth.invalidateSubCache();
-        ZS_sub = await ZenAuth.checkSubscription();
-        window.ZS_sub = ZS_sub;
-        if (typeof user !== 'undefined' && user) window.user = user;
-        await applySubscriptionUI();
-      }
+    let _lastSubSyncAt = 0;
+    let _subSyncInFlight = null;
 
+    function refreshSubscriptionInBackground() {
+      const now = Date.now();
+      if (_subSyncInFlight || (now - _lastSubSyncAt) < 10000) return _subSyncInFlight;
+      _lastSubSyncAt = now;
+      _subSyncInFlight = (async () => {
+        try {
+          const prevPro = typeof window.isProUser === 'function' ? window.isProUser() : !!ZS_sub;
+          const freshSub = await ZenAuth.checkSubscription();
+          ZS_sub = freshSub;
+          window.ZS_sub = ZS_sub;
+          if (typeof user !== 'undefined' && user) window.user = user;
+          const nowPro = typeof window.isProUser === 'function' ? window.isProUser() : !!ZS_sub;
+          if (prevPro !== nowPro) {
+            await applySubscriptionUI();
+            if (prevPro && !nowPro) {
+              showToast('Your Pro subscription is no longer active.', 'error');
+            }
+          }
+        } catch (e) {
+          console.warn('[Zenspace] Background sub refresh failed:', e);
+        } finally {
+          _subSyncInFlight = null;
+        }
+      })();
+      return _subSyncInFlight;
+    }
+
+    async function goTo(id) {
       document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('[data-sec]').forEach(l => l.classList.remove('active'));
       const activeEl = document.getElementById(id);
       if (activeEl) activeEl.classList.add('active');
       document.querySelectorAll(`[data-sec="${id}"]`).forEach(l => l.classList.add('active'));
-
-      await updatePremiumPreviewOverlay(id);
 
       if (id === 'notesSec') { renderNotesList(); applyPrivateFolderVisibility(); }
       if (id === 'goalsSec') renderGoals();
@@ -12876,6 +12917,12 @@
         if (history.replaceState) history.replaceState(null, '', '#' + id);
       } catch (e) { }
       closeSidebar();
+
+      // Apply preview guard synchronously from current cached state, then verify sub in background
+      updatePremiumPreviewOverlay(id);
+      if (PREMIUM_SECTIONS.has(id)) {
+        refreshSubscriptionInBackground();
+      }
     }
     document.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); goTo(b.dataset.sec); }));
     document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); }));
@@ -12916,8 +12963,106 @@
 
     /* ══ STORAGE ══ */
     const K = k => `zs-${user ? user.email : 'anon'}-${k}`;
-    function ld(k, def) { try { const v = localStorage.getItem(K(k)); return v ? JSON.parse(v) : def; } catch { return def; } }
-    function sv(k, v) { try { localStorage.setItem(K(k), JSON.stringify(v)); } catch (e) { showToast('Storage full', 'error'); } }
+    let WS_DATA = {};
+    let WS_DIRTY = {};
+    let _wsLoaded = false;
+    let _wsTableMissing = false;
+    let _wsSaveTimer = null;
+
+    function ld(k, def) {
+      const val = WS_DATA[k];
+      return (val === undefined || val === null) ? def : val;
+    }
+
+    function sv(k, v) {
+      if (v === undefined || v === null) {
+        delete WS_DATA[k];
+        WS_DIRTY[k] = null;
+      } else {
+        WS_DATA[k] = v;
+        WS_DIRTY[k] = v;
+      }
+      scheduleWorkspaceSync();
+    }
+
+    function scheduleWorkspaceSync() {
+      if (!_wsLoaded || _wsTableMissing) return;
+      clearTimeout(_wsSaveTimer);
+      _wsSaveTimer = setTimeout(() => { flushWorkspaceSync(); }, 120);
+    }
+
+    async function flushWorkspaceSync() {
+      if (!_wsLoaded || _wsTableMissing) return;
+      const keys = Object.keys(WS_DIRTY);
+      if (!keys.length) return;
+      const batch = { ...WS_DIRTY };
+      WS_DIRTY = {};
+      try {
+        const { error } = await ZenAuth.patchWorkspace(batch);
+        if (error) {
+          Object.assign(WS_DIRTY, batch, WS_DIRTY);
+          console.error('[Zenspace] Workspace save failed:', error.message);
+          const msg = (error.message || '').toLowerCase();
+          if (error.code === '42P01' || msg.includes('user_workspace')) {
+            _wsTableMissing = true;
+            showToast('Run workspace_sync_patch.sql in Supabase SQL Editor to enable cloud storage.', 'error', 6000);
+          } else {
+            showToast('Cloud save failed: ' + error.message, 'error');
+          }
+        }
+      } catch (e) {
+        Object.assign(WS_DIRTY, batch, WS_DIRTY);
+        console.error('[Zenspace] Workspace save exception:', e);
+      }
+    }
+
+    async function migrateLegacyLocalStorageToSupabase(cloudRowExists) {
+      try {
+        const prefix = K('');
+        const legacyPatch = {};
+        const keysToClear = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const fullKey = localStorage.key(i);
+          if (!fullKey) continue;
+          if (fullKey.startsWith(prefix)) {
+            const subKey = fullKey.slice(prefix.length);
+            keysToClear.push(fullKey);
+            if (!cloudRowExists || WS_DATA[subKey] === undefined) {
+              try { legacyPatch[subKey] = JSON.parse(localStorage.getItem(fullKey)); } catch (_) {}
+            }
+          } else if (fullKey === 'zs-private-notes-pwd-hash') {
+            keysToClear.push(fullKey);
+            const val = localStorage.getItem(fullKey);
+            if (val && WS_DATA.privatePwdHash === undefined) legacyPatch.privatePwdHash = val;
+          } else if (fullKey === 'zs-private-folder-hidden') {
+            keysToClear.push(fullKey);
+            const val = localStorage.getItem(fullKey) === '1';
+            if (WS_DATA.privateFolderHidden === undefined) legacyPatch.privateFolderHidden = val;
+          } else if (fullKey === 'zs-private-folder-secret') {
+            keysToClear.push(fullKey);
+            const val = localStorage.getItem(fullKey) || '';
+            if (val && WS_DATA.privateFolderSecret === undefined) legacyPatch.privateFolderSecret = val;
+          }
+        }
+
+        if (Object.keys(legacyPatch).length > 0) {
+          Object.assign(WS_DATA, legacyPatch);
+          const { error } = await ZenAuth.patchWorkspace(legacyPatch);
+          if (error) {
+            console.warn('[Zenspace] Could not migrate legacy local data:', error.message);
+            return;
+          }
+        }
+        keysToClear.forEach(k => localStorage.removeItem(k));
+      } catch (e) {
+        console.warn('[Zenspace] Legacy cleanup error:', e);
+      }
+    }
+
+    window.addEventListener('beforeunload', () => { flushWorkspaceSync(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushWorkspaceSync();
+    });
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const today = () => new Date().toISOString().split('T')[0];
     const daysLeft = d => Math.ceil((new Date(d + 'T00:00:00') - new Date()) / 86400000);
@@ -13555,10 +13700,9 @@
     }
 
     function ensureCategoriesInitialized(kind) {
+      if (!_wsLoaded) return;
       const cfg = getCatConfig(kind);
-      let rawStored = null;
-      try { rawStored = localStorage.getItem(K(cfg.saveKey)); } catch (e) {}
-      if (rawStored === null) {
+      if (WS_DATA[cfg.saveKey] === undefined || WS_DATA[cfg.saveKey] === null) {
         const seeded = mergeCategoryLists([], cfg.legacyExtra);
         if (kind === 'goal') goalCats = seeded; else finCats = seeded;
         sv(cfg.saveKey, seeded);
@@ -14240,7 +14384,7 @@
     }
     async function saveNote() { if (!activeNote) return; const n = notes.find(x => x.id === activeNote); if (!n) return; n.title = document.getElementById('noteTitleInp').value; n.body = document.getElementById('noteBodyInp').innerHTML; n.updated = Date.now(); sv('ntags-' + n.id, n.tags || []); sv('ncolor-' + n.id, n.color || '#1A1A1A'); renderNotesList(); await ZenAuth.upsertNote(n); }
     async function saveNoteManual() { if (!activeNote) return; await saveNote(); const btn = document.getElementById('noteSaveBtn'); btn.classList.add('saved'); btn.textContent = '✓ Saved'; showToast('Saved!', 'success'); setTimeout(() => { btn.classList.remove('saved'); btn.textContent = ' Save'; }, 2000); }
-    async function deleteNote() { if (!activeNote) return; const id = activeNote; notes = notes.filter(n => n.id !== id); try { localStorage.removeItem(K('ntags-' + id)); localStorage.removeItem(K('ncolor-' + id)); localStorage.removeItem(K('nimgs-' + id)); } catch (e) { } activeNote = null; document.getElementById('noteEmpty').style.display = 'flex'; document.getElementById('noteActive').style.display = 'none'; renderNotesList(); await ZenAuth.deleteNoteById(id); showToast('Note deleted'); }
+    async function deleteNote() { if (!activeNote) return; const id = activeNote; notes = notes.filter(n => n.id !== id); sv('ntags-' + id, null); sv('ncolor-' + id, null); sv('nimgs-' + id, null); activeNote = null; document.getElementById('noteEmpty').style.display = 'flex'; document.getElementById('noteActive').style.display = 'none'; renderNotesList(); await ZenAuth.deleteNoteById(id); showToast('Note deleted'); }
     function setNoteColor(c) { if (!activeNote) return; const n = notes.find(x => x.id === activeNote); if (!n) return; n.color = c; sv('ncolor-' + n.id, c); renderNotesList(); }
     function renderNoteTags(n) { const c = document.getElementById('noteTagsContainer'); if (!c) return; c.innerHTML = (n.tags || []).map((t, i) => `<span class="note-tag-chip" style="border-color:${n.color || '#1A1A1A'}">${esc(t)}<span class="tag-x" onclick="removeTag(${i})">Ã—</span></span>`).join(''); }
     function handleTagKey(e) { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const v = e.target.value.trim().replace(/,$/, ''); if (!v) return; const n = notes.find(x => x.id === activeNote); if (!n) return; if (!n.tags) n.tags = []; if (!n.tags.includes(v)) { n.tags.push(v); renderNoteTags(n); clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, 500); } e.target.value = ''; } }
@@ -14465,7 +14609,7 @@
     }
 
     function getPrivatePasswordHash() {
-      return dbPrivatePwdHash || localStorage.getItem('zs-private-notes-pwd-hash');
+      return dbPrivatePwdHash || ld('privatePwdHash', null);
     }
 
     async function setPrivateFolderPassword() {
@@ -14476,7 +14620,7 @@
 
       const hash = await hashPassword(p1);
       dbPrivatePwdHash = hash;
-      localStorage.setItem('zs-private-notes-pwd-hash', hash);
+      sv('privatePwdHash', hash);
 
       // Sync to Supabase profile safely
       const client = ZenAuth.getSupabaseClient();
@@ -14519,11 +14663,11 @@
     }
 
     // ── Hide Private Folder & Secret Code ──────────────────────────────────
-    let privateHidden = localStorage.getItem('zs-private-folder-hidden') === '1';
+    let privateHidden = false;
     let privateRevealedByCode = false;
 
     function getSecretCode() {
-      return localStorage.getItem('zs-private-folder-secret') || '';
+      return ld('privateFolderSecret', '');
     }
 
     function applyPrivateFolderVisibility() {
@@ -14539,7 +14683,7 @@
 
     function toggleHidePrivateFolder(enabled) {
       privateHidden = enabled;
-      localStorage.setItem('zs-private-folder-hidden', enabled ? '1' : '0');
+      sv('privateFolderHidden', !!enabled);
       const wrap = document.getElementById('secretCodeSetupWrap');
       if (wrap) wrap.style.display = enabled ? 'block' : 'none';
       if (!enabled) {
@@ -14556,7 +14700,7 @@
       if (!inp) return;
       const code = inp.value.trim();
       if (!code) { showToast('Enter a secret code', 'error'); return; }
-      localStorage.setItem('zs-private-folder-secret', code);
+      sv('privateFolderSecret', code);
       const hint = document.getElementById('secretCodeHint');
       if (hint) { hint.style.display = 'block'; setTimeout(() => { hint.style.display = 'none'; }, 2000); }
       showToast('Secret code saved!', 'success');
@@ -14662,7 +14806,7 @@
       // Save new password
       const newHash = await hashPassword(newPwd);
       dbPrivatePwdHash = newHash;
-      localStorage.setItem('zs-private-notes-pwd-hash', newHash);
+      sv('privatePwdHash', newHash);
 
       const client = ZenAuth.getSupabaseClient();
       if (client && user) {
